@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconUserPlus, IconArrowUpCircle } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,8 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/anmeldung-erfassen', label: { de: 'Helfer vor Ort anmelden', en: 'Register helper on site' }, icon: IconUserPlus, description: 'Helfer direkt auf dem Festplatz für eine Schicht eintragen' },
+  { path: '/intents/warteliste-nachruecken', label: { de: 'Von der Warteliste nachrücken', en: 'Promote from waitlist' }, icon: IconArrowUpCircle, description: 'Person von der Warteliste auf fest dabei setzen' },
   // </custom:intents>
 ];
 
@@ -52,7 +55,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

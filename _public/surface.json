@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "helfer-anmeldung",
+      "component": "designed/HelferAnmeldung",
+      "title": "Als Helfer für das Sommerfest eintragen",
+      "endpoints": [
+        {
+          "entity": "schichten",
+          "op": "list",
+          "fields": [
+            "schichtart",
+            "beginn",
+            "ende",
+            "benoetigte_helfer",
+            "parkplaetze"
+          ]
+        },
+        {
+          "entity": "anmeldungen",
+          "op": "list",
+          "fields": [
+            "schicht",
+            "status"
+          ],
+          "purpose": "availability",
+          "availability_fields": [
+            "schicht",
+            "status"
+          ],
+          "max_records": 500
+        },
+        {
+          "entity": "anmeldungen",
+          "op": "create",
+          "fields": [
+            "schicht",
+            "vorname",
+            "nachname",
+            "handy",
+            "email",
+            "parkplatz_benoetigt",
+            "hinweis",
+            "anmeldekennung"
+          ],
+          "typed": [
+            "vorname",
+            "handy",
+            "email",
+            "parkplatz_benoetigt",
+            "hinweis"
+          ]
+        }
+      ]
+    }
+  ]
+}
