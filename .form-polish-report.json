@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "Schichten": {
+      "placeholders_set": 5,
+      "defaults_keys": [
+        "beginn",
+        "benoetigte_helfer"
+      ],
+      "computed_keys": [
+        "_schicht_dauer_stunden"
+      ],
+      "reason": "Beginn and ende form a date pair, so a virtual duration in hours is computed for the summary line; there is no price column, so no total."
+    },
+    "Helfer": {
+      "placeholders_set": 3,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne Zahlen oder Datumsfelder, daher keine Formeln und keine Standardwerte."
+    },
+    "Anmeldungen": {
+      "placeholders_set": 8,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formel, da kein Datumspaar oder Preis vorhanden ist und die Schichtzahlen nur Kapazitäten ohne Rechenkette sind."
+    }
+  }
+}

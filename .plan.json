@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Das Orga-Team legt für das Sommerfest Schichten an (Aufbau, Grill, Getränke, Kasse, Abbau) mit Beginn, Ende, benötigten Helfern und verfügbaren Parkplätzen am Platz. Helfer tragen sich ohne Login auf einer öffentlichen Seite für eine Schicht ein: Name, Handy, E-Mail und ob sie einen Parkplatz brauchen. Ist die Schicht voll, landen sie auf der Warteliste; sind nur die Parkplätze weg, sehen sie das und können sich ohne Parkplatz eintragen. Vor dem Absenden gibt es eine Übersicht mit Status (fest dabei oder Warteliste), einen Hinweis bei einer weiteren Schicht am selben Tag, und eine E-Mail-Adresse zählt nur einmal pro Schicht. Wer schon geholfen hat, wählt die frühere Anmeldung aus. Das Eintragungsdatum wird automatisch gespeichert, und eine Anmeldung bei schlechtem Netz geht weder verloren noch kommt sie doppelt an.",
+    "outside_users": [
+      {
+        "who": "Helfer",
+        "does": "tragen sich online für eine Schicht ein, sehen Warteliste und Parkplatzlage und wählen ggf. eine frühere Anmeldung"
+      }
+    ],
+    "roles": [
+      "Orga-Team",
+      "Helfer"
+    ],
+    "main_tasks": [
+      "Schichten mit Zeit, Bedarf und Parkplätzen anlegen",
+      "Anmeldungen und Warteliste im Blick behalten",
+      "Helfer online eintragen lassen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Orga-Team",
+        "role": "administrator",
+        "apps": [
+          "schichten",
+          "helfer",
+          "anmeldungen"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "anmeldung-erfassen",
+      "label": {
+        "de": "Helfer vor Ort anmelden",
+        "en": "Register helper on site"
+      },
+      "description": "Das Orga-Team trägt einen Helfer direkt auf dem Festplatz für eine Schicht ein. Wer schon geholfen hat, wird aus früheren Helfern übernommen. Die Übersicht zeigt vor dem Speichern, ob die Person fest dabei ist oder auf der Warteliste steht.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "anmeldungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "schicht": "picked",
+            "fruehere_anmeldung": "picked"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [
+        "anmeldungen.schicht"
+      ],
+      "brief": "# Flow `anmeldung-erfassen` — Helfer vor Ort anmelden\nDas Orga-Team trägt einen Helfer direkt auf dem Festplatz für eine Schicht ein. Wer schon geholfen hat, wird aus früheren Helfern übernommen. Die Übersicht zeigt vor dem Speichern, ob die Person fest dabei ist oder auf der Warteliste steht.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAnmeldungErfassenFlow } from '@/lib/journey/flows/AnmeldungErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: schicht, fruehere_anmeldung), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Schicht wählen und freie Plätze und Parkplätze sehen\n2. Frühere Anmeldung auswählen, um Name, Handy und E-Mail zu übernehmen, oder neu eintippen\n3. Angeben, ob ein Parkplatz gebraucht wird\n4. Hinweis anzeigen, wenn die Person am selben Tag schon eine andere Schicht hat; Eintragen bleibt möglich\n5. Übersicht mit Status prüfen (fest dabei oder Warteliste) und absenden\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `anmeldungen`:\n    - `schicht`: from the record the user picks in this flow — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `status-und-parkplatz-zuteilen` → `status`, tool `status-und-parkplatz-zuteilen` → `parkplatz_zugeteilt` cannot be built without it\n    - `fruehere_anmeldung`: from the record the user picks in this flow\n\n## Reads\n- `schichten` columns schichtart, beginn, ende, benoetigte_helfer, parkplaetze\n- `helfer` columns vorname, nachname, handy, email\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- unique (field=`anmeldungen.email`, per=`anmeldungen.schicht`) — message: „Diese E-Mail-Adresse ist für diese Schicht schon angemeldet.“\n- stock_sufficient (stock=`schichten.benoetigte_helfer`, waitlist=`anmeldungen.status=warteliste`) — message: „Die Schicht ist voll, die Anmeldung kommt auf die Warteliste.“\n\n## Success page\n- shows: `anmeldungen.status`, `anmeldungen.parkplatz_zugeteilt`\n- next flows to offer: `warteliste-nachruecken`\n\n## Never write these — another flow or a tool owns them\n- `anmeldungen.status` (owner: intent `warteliste-nachruecken`)\n- `anmeldungen.eintragungsdatum` (owner: tool `eintragungsdatum-setzen`)\n- `anmeldungen.parkplatz_zugeteilt` (owner: tool `status-und-parkplatz-zuteilen`)\n- `anmeldungen.email` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.handy` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.hinweis` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.nachname` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.parkplatz_benoetigt` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.vorname` (owner: tool `doppelte-anmeldung-entfernen`)\n"
+    },
+    {
+      "slug": "warteliste-nachruecken",
+      "label": {
+        "de": "Von der Warteliste nachrücken",
+        "en": "Promote from waitlist"
+      },
+      "description": "Wird in einer Schicht ein Platz frei, setzt das Orga-Team eine Person von der Warteliste auf fest dabei.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "anmeldungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:fest_dabei"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `warteliste-nachruecken` — Von der Warteliste nachrücken\nWird in einer Schicht ein Platz frei, setzt das Orga-Team eine Person von der Warteliste auf fest dabei.\n\n## Your hook — import it, never rebuild what it owns\n`import { useWartelisteNachrueckenFlow } from '@/lib/journey/flows/WartelisteNachruecken';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `anmeldungen`: `{...flow.picks.anmeldungen.select} {...flow.pick('anmeldungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Anmeldung von der Warteliste wählen\n2. Prüfen, ob in der Schicht ein Platz frei ist\n3. Status auf fest dabei setzen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `anmeldungen`:\n    - `status`: fixed value `fest_dabei` — set it in the plan step's values, never ask\n\n## Reads\n- `anmeldungen` columns schicht, vorname, nachname, handy, email, parkplatz_benoetigt, eintragungsdatum\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- stock_sufficient (stock=`schichten.benoetigte_helfer`, waitlist=`anmeldungen.status=warteliste`) — message: „Die Schicht ist voll, die Anmeldung kommt auf die Warteliste.“\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Zurück auf die Warteliste“ sets status=warteliste\n- shows: `anmeldungen.status`\n\n## Never write these — another flow or a tool owns them\n- `anmeldungen.schicht` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.fruehere_anmeldung` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.eintragungsdatum` (owner: tool `eintragungsdatum-setzen`)\n- `anmeldungen.parkplatz_zugeteilt` (owner: tool `status-und-parkplatz-zuteilen`)\n- `anmeldungen.email` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.handy` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.hinweis` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.nachname` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.parkplatz_benoetigt` (owner: tool `doppelte-anmeldung-entfernen`)\n- `anmeldungen.vorname` (owner: tool `doppelte-anmeldung-entfernen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "helfer-anmeldung",
+      "purpose": "Helfer tragen sich ohne Login für eine Schicht ein: Schicht wählen, Name, Handy, E-Mail und ob sie einen Parkplatz am Platz brauchen. Die Seite zeigt je Schicht, wie viele Helfer und Parkplätze noch frei sind, ohne Daten anderer Helfer zu zeigen. Sind nur die Parkplätze weg, sehen Helfer das und tragen sich ohne Parkplatz ein. Vor dem Absenden zeigt eine Übersicht, ob man fest dabei ist oder auf der Warteliste steht, und ein Hinweis erscheint, wenn man am selben Tag schon eine andere Schicht hat. Eintragen bleibt trotzdem möglich. Eine Anmeldung trägt einen geheimen Schlüssel, damit sie bei schlechtem Netz nicht verloren geht und nicht doppelt ankommt. Status, Parkplatzzuteilung und Eintragungsdatum setzt das System.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "schichten",
+          "columns": [
+            "schichtart",
+            "beginn",
+            "ende",
+            "benoetigte_helfer",
+            "parkplaetze"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "anmeldungen",
+          "fields": {
+            "schicht": "picked",
+            "vorname": "user",
+            "nachname": "user",
+            "handy": "user",
+            "email": "user",
+            "parkplatz_benoetigt": "user",
+            "hinweis": "user",
+            "anmeldekennung": "derived:record_key"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {
+        "anmeldungen": "anmeldekennung"
+      },
+      "editable": {
+        "anmeldungen": [
+          "handy",
+          "email",
+          "parkplatz_benoetigt",
+          "hinweis"
+        ]
+      },
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "anmeldungen",
+        "fields": [
+          {
+            "key": "vorname",
+            "required": true
+          },
+          {
+            "key": "nachname",
+            "required": true
+          },
+          {
+            "key": "handy",
+            "required": true
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "parkplatz_benoetigt",
+            "required": false
+          },
+          {
+            "key": "hinweis",
+            "required": false
+          }
+        ],
+        "linkRef": null,
+        "shownRef": "schicht",
+        "subject": {
+          "entity": "schichten",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [],
+          "maxRecords": null,
+          "title": "schichtart",
+          "body": [
+            "beginn",
+            "ende",
+            "benoetigte_helfer",
+            "parkplaetze"
+          ],
+          "scopedByDoor": false
+        },
+        "keyField": "anmeldekennung",
+        "deviceFields": [],
+        "entries": null,
+        "reads": {
+          "schichten": [
+            "benoetigte_helfer"
+          ]
+        },
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "choices": [
+          {
+            "id": "stock_sufficient_helfer_seite",
+            "on": {
+              "part": "main",
+              "field": "schicht"
+            },
+            "source": {
+              "kind": "shown"
+            },
+            "taken": {
+              "entity": "anmeldungen",
+              "per": "schicht",
+              "keys": [],
+              "free": null,
+              "skip": {
+                "field": "status",
+                "value": "warteliste"
+              }
+            },
+            "max": {
+              "each": null,
+              "stock": {
+                "field": "benoetigte_helfer",
+                "mode": "count",
+                "quantity": null,
+                "waitlist": {
+                  "field": "status",
+                  "value": "warteliste"
+                }
+              },
+              "perSend": null
+            }
+          }
+        ]
+      },
+      "brief": "# Public page `helfer-anmeldung`\nHelfer tragen sich ohne Login für eine Schicht ein: Schicht wählen, Name, Handy, E-Mail und ob sie einen Parkplatz am Platz brauchen. Die Seite zeigt je Schicht, wie viele Helfer und Parkplätze noch frei sind, ohne Daten anderer Helfer zu zeigen. Sind nur die Parkplätze weg, sehen Helfer das und tragen sich ohne Parkplatz ein. Vor dem Absenden zeigt eine Übersicht, ob man fest dabei ist oder auf der Warteliste steht, und ein Hinweis erscheint, wenn man am selben Tag schon eine andere Schicht hat. Eintragen bleibt trotzdem möglich. Eine Anmeldung trägt einen geheimen Schlüssel, damit sie bei schlechtem Netz nicht verloren geht und nicht doppelt ankommt. Status, Parkplatzzuteilung und Eintragungsdatum setzt das System.\n\n## Your hook — import it, never rebuild what it owns\n`import { useHelferAnmeldungPage } from '@/lib/journey/pages/HelferAnmeldung';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useHelferAnmeldungPage({ check });` — `page.state`: loading · unavailable · missing-link · open · sent\n- `anmeldungen` — `page.forms.anmeldungen`: `<Bound form={…} name=\"…\" />` for `vorname`, `nachname`, `handy`, `email`, `parkplatz_benoetigt`, `hinweis`\n  - `schicht`: a choice of `schichten` — `<ChoiceGroup {...page.pick('anmeldungen', 'schicht')!} />`\n- shows `schichten` (`page.lists.schichten.records`, columns `schichtart`, `beginn`, `ende`, `benoetigte_helfer`, `parkplaetze`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- THE PAGE'S OWN CHECKS — pass `check` (fresh reads before every send; return the sentence that refuses, or null): unique `unique_email_pro_schicht_seite` „Diese E-Mail-Adresse ist für diese Schicht schon angemeldet.“; stock_sufficient `stock_sufficient_helfer_seite` „Die Schicht ist voll, Sie kommen auf die Warteliste.“; unique `unique_anmeldekennung_seite` „Diese Anmeldung ist schon angekommen.“\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "eintragungsdatum-setzen",
+      "purpose": "Beim Anlegen einer Anmeldung speichert das System den Zeitpunkt der Eintragung aus der Serveruhr. Weder die öffentliche Seite noch der Ablauf schreiben dieses Feld."
+    },
+    {
+      "id": "status-und-parkplatz-zuteilen",
+      "purpose": "Für Anmeldungen von der öffentlichen Seite, die noch keinen Status haben, setzt das Werkzeug den Status und die Parkplatzzuteilung anhand der Plätze der Schicht. Läuft auf Anlegen und tut nichts, wenn der Status schon gesetzt ist."
+    },
+    {
+      "id": "doppelte-anmeldung-entfernen",
+      "purpose": "Kommt dieselbe Anmeldung bei schlechtem Netz mehrfach an, bleibt die früheste Anmeldung mit derselben Anmeldekennung bestehen und die spätere wird gelöscht. Nur bei gleicher Kennung, nie bei gleichem Namen."
+    },
+    {
+      "id": "anmeldungen-doppelt-verhindern",
+      "purpose": "Führt in anmeldungen einen später angelegten Datensatz mit derselben „E-Mail-Adresse“ in den früheren zusammen (fehlende Werte übernehmen) und löscht dann den späteren — der frühere gilt"
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Schichten anlegen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Übersicht der Anmeldungen je Schicht",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "anmeldungen": {
+      "schicht": "intent:anmeldung-erfassen",
+      "fruehere_anmeldung": "intent:anmeldung-erfassen",
+      "status": "tool:status-und-parkplatz-zuteilen",
+      "eintragungsdatum": "tool:eintragungsdatum-setzen",
+      "parkplatz_zugeteilt": "tool:status-und-parkplatz-zuteilen",
+      "email": "tool:doppelte-anmeldung-entfernen",
+      "handy": "tool:doppelte-anmeldung-entfernen",
+      "hinweis": "tool:doppelte-anmeldung-entfernen",
+      "nachname": "tool:doppelte-anmeldung-entfernen",
+      "parkplatz_benoetigt": "tool:doppelte-anmeldung-entfernen",
+      "vorname": "tool:doppelte-anmeldung-entfernen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Schichten mit freien Plätzen und freien Parkplätzen",
+      "Anmeldungen auf der Warteliste",
+      "Neueste Anmeldungen"
+    ],
+    "hints": [
+      "Schichten, die noch Helfer brauchen, zuerst zeigen",
+      "Anmeldungen nach Schicht und Status gruppieren"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

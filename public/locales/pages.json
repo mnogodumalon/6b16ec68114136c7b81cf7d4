@@ -1,0 +1,41 @@
+{
+  "pages": {
+    "en": {
+      "+ Helfer": "+ Helper",
+      "Alle Schichten sind besetzt — das Sommerfest steht.": "All shifts are fully staffed — the summer festival is set.",
+      "Alle Schichten sind besetzt — {0} stehen auf der Warteliste.": "All shifts are fully staffed — {0} are on the waitlist.",
+      "Alle kommenden Schichten sind besetzt.": "All upcoming shifts are fully staffed.",
+      "Bei {0} fehlen noch Helfer — {1} stehen auf der Warteliste.": "{0} still need helpers — {1} are on the waitlist.",
+      "Bei {0} fehlen noch Helfer.": "{0} still need helpers.",
+      "Besetzt": "Fully staffed",
+      "Besetzt · Parkplätze voll": "Fully staffed · Parking full",
+      "Es fehlen noch Helfer": "Helpers still needed",
+      "Es fehlen noch Helfer · Parkplätze voll": "Helpers still needed · Parking full",
+      "Fest dabei": "Confirmed",
+      "Helfer vor Ort anmelden": "Register on-site helper",
+      "Helferplätze besetzt": "Helper spots filled",
+      "Lege die ersten Schichten fürs Sommerfest an — danach können sich Helfer eintragen.": "Create the first shifts for the summer festival — then helpers can sign up.",
+      "Nachrücken": "Move up",
+      "Nachrücken lassen": "Move up",
+      "Neue Schicht": "New shift",
+      "Neueste Anmeldungen": "Latest registrations",
+      "Niemand wartet — alle Anmeldungen sind fest dabei.": "Nobody is waiting — all registrations are confirmed.",
+      "Noch keine Anmeldungen — teile den Link zur Anmeldeseite.": "No registrations yet — share the link to the registration page.",
+      "Noch keine kommenden Schichten.": "No upcoming shifts yet.",
+      "Ohne Namen": "Unnamed",
+      "Ohne Schicht": "No shift",
+      "Parkplätze voll": "Parking full",
+      "Schicht": "Shift",
+      "Schichten mit Bedarf": "Shifts needing helpers",
+      "Schichten, die Helfer brauchen": "Shifts that need helpers",
+      "Von der Warteliste nachrücken": "Move up from waitlist",
+      "Warteliste": "Waitlist",
+      "ist wieder ein Platz frei.": "has a spot available again.",
+      "kann von der Warteliste nachrücken — bei": "can move up from the waitlist — for",
+      "ohne Parkplätze": "no parking",
+      "{0} Parkplätze frei": "{0} parking spots available",
+      "{0} von {1} Plätzen frei": "{0} of {1} spots available"
+    }
+  },
+  "v": 1
+}
